@@ -38,7 +38,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
   <div id="studyContent">
    <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Lật flashcard">
     <span class="tiny muted" id="sideLabel">ENGLISH</span><div class="word" id="cardWord">Flavor</div><div class="ipa" id="cardIpa">/ˈfleɪ.vər/</div><span class="part" id="cardPart">NOUN</span>
-    <div id="backContent" class="hidden"><div class="meaning" id="cardMeaning">Hương vị</div><div class="definition" id="cardDefinition">The taste of food or drink.</div><div class="example" id="cardExample">“This ice cream has a delicious flavor.”</div></div>
+    <div id="backContent" class="hidden"><div class="meaning" id="cardMeaning">Hương vị</div><div class="definition" id="cardDefinition">The taste of food or drink.</div><div class="example" id="cardExample">“This ice cream has a delicious flavor.”</div><div class="example translation" id="cardTranslation"></div></div>
     <div class="card-hint" id="cardHint">Nhấn để lật thẻ</div>
    </div>
    <div class="card-actions"><div class="group"><button class="btn-light" id="prevBtn">← Trước</button><button class="btn-light" id="flipBtn">↻ Lật thẻ</button><button class="btn-light" id="nextBtn">Tiếp →</button></div><button class="btn-light" id="speakBtn">🔊 Phát âm</button></div>
@@ -290,7 +290,34 @@ function makeSimpleExample(w){
  if(p.includes('adverb')) return {en:`We usually do it ${word.toLowerCase()} to save time.`};
  return {en:`I came across the word “${word}” in a conversation at work.`};
 }
-function renderCard(){let empty=!words.length;document.getElementById('studyContent').classList.toggle('hidden',empty);document.getElementById('studyEmpty').classList.toggle('hidden',!empty);if(empty){document.getElementById('counter').textContent='0 / 0';return}index=(index+words.length)%words.length;let w=words[index];document.getElementById('counter').textContent=(index+1)+' / '+words.length;document.getElementById('studyProgress').style.width=((index+1)/words.length*100)+'%';document.getElementById('cardWord').textContent=w.word;document.getElementById('cardIpa').textContent=w.ipa||ipaCache[w.word.toLowerCase()]||'Đang tra IPA…';document.getElementById('cardPart').textContent=(w.part||'Other').toUpperCase();if(!w.ipa&&!ipaCache[w.word.toLowerCase()])lookupIPA(w.word);document.getElementById('cardMeaning').textContent=w.meaning;document.getElementById('cardDefinition').textContent=w.definition||'';let generated=makeSimpleExample(w);let ex=w.example||generated.en;document.getElementById('cardExample').textContent='“'+ex+'”';document.getElementById('sideLabel').textContent=flipped?'TIẾNG VIỆT':'ENGLISH';document.getElementById('backContent').classList.toggle('hidden',!flipped);document.getElementById('cardHint').textContent=flipped?'Nhấn để xem mặt trước':'Nhấn để lật thẻ'}
+const exampleTranslations={
+ "A majority of":"Phần lớn nhân viên thích làm việc tại nhà vào thứ Sáu.",
+ "A variety of":"Quán cà phê phục vụ nhiều loại bánh mì kẹp và đồ uống tươi.",
+ "Aboard":"Hãy chắc chắn rằng bạn có vé trước khi lên tàu.",
+ "Abrasive":"Miếng chà rửa này quá ráp để dùng trên mặt bàn kính.",
+ "Abstract":"Hướng dẫn quá trừu tượng; bạn có thể cho tôi một ví dụ không?",
+ "Abundance":"Chúng tôi rất ngạc nhiên trước sự phong phú của trái cây tươi ở chợ.",
+ "Abundant":"Có rất nhiều chỗ đỗ xe phía sau tòa nhà.",
+ "Accept":"Tôi rất vui được nhận lời mời của bạn.",
+ "Acceptable":"Tôi đến muộn mười phút có được không?",
+ "Access":"Bạn có thể truy cập tài khoản của mình từ bất kỳ thiết bị nào.",
+ "Accidentally":"Tôi vô tình xóa mất email bạn gửi.",
+ "Accommodate":"Khách sạn có thể phục vụ các gia đình có con nhỏ.",
+ "Accordingly":"Thời gian họp đã thay đổi, vì vậy hãy sắp xếp kế hoạch cho phù hợp.",
+ "Account":"Tuần trước tôi đã mở một tài khoản ngân hàng mới.",
+ "Accountant":"Kế toán của chúng tôi sẽ chuẩn bị các giấy tờ thuế.",
+ "Accounting":"Cô ấy làm việc ở bộ phận kế toán.",
+ "Accurate":"Vui lòng đảm bảo địa chỉ chính xác.",
+ "Accurately":"Ứng dụng theo dõi số bước chân của bạn một cách chính xác.",
+ "Achieve":"Bạn có thể đạt được mục tiêu nếu tiếp tục luyện tập.",
+ "Bulletin board":"Thông báo được dán trên bảng tin.",
+ "Bustle":"Tôi thích sự nhộn nhịp của thành phố vào buổi sáng.",
+ "Bypass":"Chúng tôi đi đường vòng để tránh đoạn đường tắc.",
+ "Cabin":"Chúng tôi đã đặt một căn nhà gỗ nhỏ bên hồ.",
+ "Cafeteria":"Tôi thường ăn trưa ở căng tin công ty.",
+ "Calculate":"Bạn có thể tính tổng giúp tôi không?"
+};
+function renderCard(){let empty=!words.length;document.getElementById('studyContent').classList.toggle('hidden',empty);document.getElementById('studyEmpty').classList.toggle('hidden',!empty);if(empty){document.getElementById('counter').textContent='0 / 0';return}index=(index+words.length)%words.length;let w=words[index];document.getElementById('counter').textContent=(index+1)+' / '+words.length;document.getElementById('studyProgress').style.width=((index+1)/words.length*100)+'%';document.getElementById('cardWord').textContent=w.word;document.getElementById('cardIpa').textContent=w.ipa||ipaCache[w.word.toLowerCase()]||'Đang tra IPA…';document.getElementById('cardPart').textContent=(w.part||'Other').toUpperCase();if(!w.ipa&&!ipaCache[w.word.toLowerCase()])lookupIPA(w.word);document.getElementById('cardMeaning').textContent=w.meaning;document.getElementById('cardDefinition').textContent=w.definition||'';let generated=makeSimpleExample(w);let ex=w.example||generated.en;document.getElementById('cardExample').textContent='“'+ex+'”';let vi=w.translation||exampleTranslations[w.word]||'';let tr=document.getElementById('cardTranslation');tr.textContent=vi;tr.classList.toggle('hidden',!vi);document.getElementById('sideLabel').textContent=flipped?'TIẾNG VIỆT':'ENGLISH';document.getElementById('backContent').classList.toggle('hidden',!flipped);document.getElementById('cardHint').textContent=flipped?'Nhấn để xem mặt trước':'Nhấn để lật thẻ'}
 
 async function lookupIPA(word){const target=document.getElementById('cardIpa');try{const res=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));if(!res.ok)throw new Error('not found');const data=await res.json();const phon=data[0]?.phonetics?.find(x=>x.text)?.text||data[0]?.phonetic;if(phon){ipaCache[word.toLowerCase()]=phon;localStorage.setItem(ipaCacheKey,JSON.stringify(ipaCache));if(words[index]?.word===word&&!words[index].ipa)target.textContent=phon;}else if(words[index]?.word===word&&!words[index].ipa)target.textContent='Xem IPA trên Cambridge →';}catch{if(words[index]?.word===word&&!words[index].ipa)target.textContent='Xem IPA trên Cambridge →';}}
 
